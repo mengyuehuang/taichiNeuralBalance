@@ -109,3 +109,18 @@ auto_fc_pipeline_v1/maintenance/**/*.json
 auto_fc_pipeline_v1/maintenance/**/*.jsonl
 auto_fc_pipeline_v2/maintenance/**/*.json
 auto_fc_pipeline_v2/maintenance/**/*.jsonl
+
+# Keep cohort entry documentation visible without including generated TCP outputs.
+!auto_fc_pipeline_v1/outputs/TCP_output/
+auto_fc_pipeline_v1/outputs/TCP_output/*
+!auto_fc_pipeline_v1/outputs/TCP_output/README.md
+!auto_fc_pipeline_v2/output/TCP_output/
+auto_fc_pipeline_v2/output/TCP_output/*
+!auto_fc_pipeline_v2/output/TCP_output/README.md
+
+# Local cleanup metadata, temporary staging and additional generated caches.
+auto_fc_pipeline_v2/maintenance/**/*.sha256
+**/.replacement_hold_*/
+*.pyo
+.ruff_cache/
+.mypy_cache/

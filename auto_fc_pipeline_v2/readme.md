@@ -1,12 +1,14 @@
 # Tai Chi EEG Functional Connectivity Pipeline v2
 
-## Current project status — 2026-11-23
+## Current project status - 2026-12-08
 
-**PCD: preprocessing/manual review and FC matrix calculations are complete for 33 participants across all four HC blocks (132 blocks). Group figures, QC summaries and the results-sharing package are complete.**
+Current-protocol preprocessing/manual review and downstream FC are complete for **PCD 33 participants (132 HC blocks, 792 matrices)** and **TCP 18 participants (72 HC blocks, 432 matrices)**. All 1,224 current matrices passed the completed cohort audit. TCP409/411/413 are complete; no participant remains pending from this cohort. All 58 frozen production scripts retain their approved hashes; processing methods and numerical parameters are unchanged.
 
-**TCP: awaiting continuation of review under the current protocol.** Previously computed TCP matrices remain available, but their existence does not establish completion of the current channel/interval/ICA review protocol. Next work is TCP review, with channel decisions confirmed before interval screening and component review. No new TCP review was started by this status update.
+The combined reviewed group plots follow reference Step0b 0b.6, with equal four-HC averaging per person, double-centering, equal participant weights, and a shared data-driven color scale. Current plots and participant results remain local. User confirmed cloud upload; local delivery ZIPs and extracted delivery duplicates were deleted on 2026-12-08. The sharing ZIP is not a complete raw/intermediate-data backup.
 
-This is the current project status; dated completion statements below about earlier TCP computations describe historical runs, not completion of the forthcoming protocol-aligned review.
+Old TCP tcp_rank_harmonized and old v1 Filtered/PreICA/Backprojected remain local: archive coverage was not confirmed. Generated waveform caches were deleted only within the recorded completed-review/pilot scope. Rebuild them before reopening affected interactive traces. Earlier dated entries below describe historical states, not current outstanding work.
+
+[Completed cohort audit](maintenance/final_cohort_audit_20261208_completed/README.md) | [Current plots and method](output/TCP_output/reviewed_group_fc_display/README.md) | [Upload/deletion register](maintenance/offload_cleanup_20261208/README.md).
 
 
 ## Final reviewed PCD cohort and recording selection (2026-11-23)
@@ -68,7 +70,7 @@ The [reviewed 33-participant PCD display](output/PCD_output/group_fc_display/REA
 
 ## Configuration and result versions
 
-`config.hc_corrected.example.json` now enables `rank_policy=data_relative` with tolerance `1e-6`. Its default destination is `output/TCP_output/new_rank_corrected_runs`, protecting the completed `output/TCP_output/tcp_rank_harmonized/outputs` and historical `output/TCP_output/corrected` directories. v1's reviewed BP input remains `../auto_fc_pipeline_v1/outputs/TCP_output/Backprojected` relative to this pipeline directory. Set raw/montage paths in local configurations; generated run configs store absolute paths and are excluded from Git.
+`config.hc_corrected.example.json` now enables `rank_policy=data_relative` with tolerance `1e-6`. Its default destination is `output/TCP_output/new_rank_corrected_runs`, protecting the completed `output/TCP_output/tcp_rank_harmonized/outputs` and historical `output/TCP_output/corrected` directories. That historical runner uses `../auto_fc_pipeline_v1/outputs/TCP_output/Backprojected`; current reviewed runs use participant/block `outputs/tcpXXX_review/HCx/reviewed_fit/Backprojected` inputs, as recorded in each epoch_union run's provenance. Set raw/montage paths in local configurations; generated run configs store absolute paths and are excluded from Git.
 
 Code, tests, templates, example configs and cohort rules belong in Git. Data, references, results, QC reports, images, arrays, logs, run status and generated configs belong in the separate local/Drive archive. Restore local artifacts before using output links in this README. See [repository sharing instructions](../README.md#git-versus-google-drive).
 
@@ -333,7 +335,7 @@ The reference `FC_group_matrices_leakage_corrected.png` is not the same quantity
 
 The October 13 counts below describe legacy TCP outputs, not a newly harmonized cohort. The read-only `shared_code/scripts/audit_matrix_delivery.py` check currently finds 204 TCP 14-ROI matrices and 204 TCP 100-parcel matrices across 17 participants. PCD rank-corrected outputs contain 396 100-parcel matrices across 35 participants and 39 14-ROI matrices across four participants; 31 participants were skipped by the 14-ROI route for insufficient signal rank. All 843 saved primary-route matrices passed shape, finite-value, symmetry, diagonal and correlation-bound checks. This is numerical validation, not scientific inclusion approval. Audit details: [matrix inventory](output/TCP_output/delivery_audit/matrix_inventory.json).
 
-QC v3 finished for 52 participants / 600 block-band rows: 48 technical-candidate rows, 552 requiring review, no native-agreement failures. These are historical QC classifications, not the documented inclusion list. Existing group figures predate the updated exclusion policy and must not be delivered as final cohorts. Matching TCP/PCD HC protocols are documented; the identity decisions above govern interpretation of historical participant counts. Preprocessing harmonization remains pending.
+QC v3 finished for 52 participants / 600 block-band rows: 48 technical-candidate rows, 552 requiring review, no native-agreement failures. These are historical QC classifications, not the documented inclusion list. Existing group figures predate the updated exclusion policy and must not be delivered as final cohorts. Matching TCP/PCD HC protocols are documented; the identity decisions above govern interpretation of historical participant counts. Upstream harmonization was pending at that historical checkpoint; it is complete for the current 33-PCD/18-TCP cohort.
 
 Remaining work: refresh QC and cohort summaries against the completed harmonized TCP outputs, verify downstream PCD compatibility, and finalize extra-review pilot IC decisions before producing replacement BP/FC. Documented exclusions have already been applied to a separate historical QC view; see the identity decisions above for the corrected PCD records. The five extra-review ICA pilots do not replace any existing v2 matrices. No new v2 batch was launched by this delivery audit.
 
@@ -418,3 +420,7 @@ The workflow intentionally skips HMM discretization because the current design u
 ## Cloud offload and local deletion — 2026-11-22
 
 User confirmed the upload completed and authorized deletion. The local legacy_results_20261121 directory and ZIP were deleted. Observed disk free-space increase: 94.00 GiB. Before deletion, ZIP entries covered all 6,997 inventoried data files at expected uncompressed sizes; full CRC and remote cloud integrity were not independently checked. Exact mappings, the copied archived file inventory and offload_20261122.json remain in the local maintenance register. Download and extract the cloud archive before restoring historical paths. Current reviewed PCD, current TCP and local report comparisons remain available.
+
+## Delivery offload - 2026-12-08
+
+User confirmed cloud upload of the reviewed results ZIPs. Local ZIPs and extracted delivery duplicates were removed; production matrices and plots remain local. Recovery inventories and checksums: auto_fc_pipeline_v2/maintenance/offload_cleanup_20261208/. Old TCP intermediate outputs remain local because archive coverage was not established.

@@ -1,12 +1,14 @@
 # PCD outputs and shared review tools
 
-## Current project status — 2026-11-23
+## Current project status - 2026-12-08
 
-**PCD: preprocessing/manual review and FC matrix calculations are complete for 33 participants across all four HC blocks (132 blocks). Group figures, QC summaries and the results-sharing package are complete.**
+Current-protocol preprocessing/manual review and downstream FC are complete for **PCD 33 participants (132 HC blocks, 792 matrices)** and **TCP 18 participants (72 HC blocks, 432 matrices)**. All 1,224 current matrices passed the completed cohort audit. TCP409/411/413 are complete; no participant remains pending from this cohort. All 58 frozen production scripts retain their approved hashes; processing methods and numerical parameters are unchanged.
 
-**TCP: awaiting continuation of review under the current protocol.** Previously computed TCP matrices remain available, but their existence does not establish completion of the current channel/interval/ICA review protocol. Next work is TCP review, with channel decisions confirmed before interval screening and component review. No new TCP review was started by this status update.
+The combined reviewed group plots follow reference Step0b 0b.6, with equal four-HC averaging per person, double-centering, equal participant weights, and a shared data-driven color scale. Current plots and participant results remain local. User confirmed cloud upload; local delivery ZIPs and extracted delivery duplicates were deleted on 2026-12-08. The sharing ZIP is not a complete raw/intermediate-data backup.
 
-This is the current project status; dated completion statements below about earlier TCP computations describe historical runs, not completion of the forthcoming protocol-aligned review.
+Old TCP tcp_rank_harmonized and old v1 Filtered/PreICA/Backprojected remain local: archive coverage was not confirmed. Generated waveform caches were deleted only within the recorded completed-review/pilot scope. Rebuild them before reopening affected interactive traces. Earlier dated entries below describe historical states, not current outstanding work.
+
+[Completed cohort audit](../../../auto_fc_pipeline_v2/maintenance/final_cohort_audit_20261208_completed/README.md) | [Current plots and method](../../../auto_fc_pipeline_v2/output/TCP_output/reviewed_group_fc_display/README.md) | [Upload/deletion register](../../../auto_fc_pipeline_v2/maintenance/offload_cleanup_20261208/README.md).
 
 
 ## Final reviewed PCD cohort and recording selection (2026-11-23)
@@ -62,7 +64,7 @@ The new entry point bypasses the older chunk z-score and absolute PTP screens. C
 
 ### Review entry points and results before the epoch-policy refits
 
-Historical chronology: pending/reviewer-prepared statements below record the state on their entry date. All 33 included PCD participants subsequently completed review and FC calculation; current TCP protocol-aligned review remains pending.
+Historical chronology: pending/reviewer-prepared statements below record the state on their entry date. All 33 included PCD participants subsequently completed review and FC calculation; the 18-person TCP protocol-aligned review and FC audit are also complete.
 
 The channel-screen tables and figures are in each original block's `Manual_Review` folder. They record the four closest available EEG electrodes in standard montage coordinates, complete one-second peak-to-peak measurements and representative waveforms. The links below open the current interval candidates. Approval of a prior model or interval list does not carry over to a changed fit.
 

@@ -1,0 +1,42 @@
+--- auto_fc_pipeline_v1\outputs\PCD_output\scripts\prepare_channel_review.py
++++ auto_fc_pipeline_v1\outputs\PCD_output\scripts\prepare_channel_review.py
+@@ -13,6 +13,16 @@
+ 
+ def selected_recordings(workspace, participant):
+     """Resolve explicit multi-run decisions; never silently drop a second run."""
++    if participant.startswith('TCP'):
++        number = participant[3:]
++        folder = workspace/'data/TCP_EEG_sync-selected/EEG'/f'TCOA {number}'
++        records = []
++        for hc in ('HC1', 'HC2', 'HC3', 'HC4'):
++            header = folder/f'TCOA_{number}_{hc}.vhdr'
++            if not header.is_file():
++                raise FileNotFoundError(header)
++            records.append((hc, 'run01', hc, header))
++        return records
+     records = []
+     for hc in ('HC1', 'HC2', 'HC3', 'HC4'):
+         block = workspace/'outputs/pcd_aligned/raw'/participant/hc
+@@ -45,10 +55,10 @@
+     ap.add_argument('participant')
+     ap.add_argument('--resume', action='store_true', help='Reuse existing channel-only filtered files after checking the saved config.')
+     args = ap.parse_args()
+-    if not args.participant.startswith('PCD') or not args.participant[3:].isdigit():
+-        raise ValueError('Expected a PCD participant ID')
++    if args.participant[:3] not in ('PCD', 'TCP') or not args.participant[3:].isdigit():
++        raise ValueError('Expected a PCD or TCP participant ID')
+     workspace = pilot.V1.parent
+-    root = pilot.V1/'outputs/PCD_output/outputs'/f'{args.participant.lower()}_review'
++    root = pilot.V1/'outputs'/f'{args.participant[:3]}_output'/'outputs'/f'{args.participant.lower()}_review'
+     summary = {}
+     for hc, run, key, header in selected_recordings(workspace, args.participant):
+         dest = root/key
+@@ -62,7 +72,7 @@
+         cfg['paths'].update(raw_data_dir=str(header.parent.resolve()), output_dir=str(dest.resolve()))
+         cfg['preica_qc']['enabled'] = False
+         cfg['ica']['figure_subject'] = header.stem
+-        cfg['naming']['subject_regex'] = r'^(PCD\d+)_(HC[1-4])(?:_|$)'
++        cfg['naming']['subject_regex'] = (r'^(PCD\d+)_(HC[1-4])(?:_|$)' if args.participant.startswith('PCD') else r'^(?:TCOA_)?(\d+)_(HC[1-4])(?:_|$)')
+         existing = list((dest/'PreICA').glob('*.fif'))
+         if args.resume and existing:
+             assert json.loads((dest/'config.local.json').read_text()) == cfg

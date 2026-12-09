@@ -1,30 +1,15 @@
 # Auto FC Pipeline v1
 
-## Current project status — 2026-11-23
+## Current project status - 2026-12-08
 
-**PCD: preprocessing/manual review and FC matrix calculations are complete for 33 participants across all four HC blocks (132 blocks). Group figures, QC summaries and the results-sharing package are complete.**
+Current-protocol preprocessing/manual review and downstream FC are complete for **PCD 33 participants (132 HC blocks, 792 matrices)** and **TCP 18 participants (72 HC blocks, 432 matrices)**. All 1,224 current matrices passed the completed cohort audit. TCP409/411/413 are complete; no participant remains pending from this cohort. All 58 frozen production scripts retain their approved hashes; processing methods and numerical parameters are unchanged.
 
-**TCP: awaiting continuation of review under the current protocol.** Previously computed TCP matrices remain available, but their existence does not establish completion of the current channel/interval/ICA review protocol. Next work is TCP review, with channel decisions confirmed before interval screening and component review. No new TCP review was started by this status update.
+The combined reviewed group plots follow reference Step0b 0b.6, with equal four-HC averaging per person, double-centering, equal participant weights, and a shared data-driven color scale. Current plots and participant results remain local. User confirmed cloud upload; local delivery ZIPs and extracted delivery duplicates were deleted on 2026-12-08. The sharing ZIP is not a complete raw/intermediate-data backup.
 
-This is the current project status; dated completion statements below about earlier TCP computations describe historical runs, not completion of the forthcoming protocol-aligned review.
+Old TCP tcp_rank_harmonized and old v1 Filtered/PreICA/Backprojected remain local: archive coverage was not confirmed. Generated waveform caches were deleted only within the recorded completed-review/pilot scope. Rebuild them before reopening affected interactive traces. Earlier dated entries below describe historical states, not current outstanding work.
 
+[Completed cohort audit](../auto_fc_pipeline_v2/maintenance/final_cohort_audit_20261208_completed/README.md) | [Current plots and method](../auto_fc_pipeline_v2/output/TCP_output/reviewed_group_fc_display/README.md) | [Upload/deletion register](../auto_fc_pipeline_v2/maintenance/offload_cleanup_20261208/README.md).
 
-This folder is a Python/MNE draft of the upstream preprocessing steps from
-The MATLAB Height Control EEG scripts.
-
-The current purpose is practical:
-
-```text
-raw BrainVision EEG
--> prepare data for ICA
--> run ICA and export files for manual IC checking
--> remove reviewed bad ICs
--> create cleaned/backprojected files for v2
-```
-
-v1 is not a replacement for manual review. It is a Python version of the workflow
-logic for inspecting, documenting, and batching the raw-to-backprojected stage if
-the clean backprojected files cannot be restored.
 
 ## Preprocessing steps
 
@@ -389,7 +374,7 @@ ICA was refitted on the retained samples. Audited iteration tracing confirmed th
 
 The **current production files** are in `outputs/TCP_output/`: `PreICA/404_HC4_preica_raw.fif`, `ICA/404_HC4-ica.fif`, `ICA_Figures/404/HC4/`, `ICA_Review/404/`, and `Backprojected/404_HC4_backproject_raw.fif`. HC1-HC3 BP was verified and retained. All four BP files are readable and finite on retained samples. BP completion is not final scientific/QC approval; 404 harmonized v2 is now complete; this does not establish final QC approval.
 
-**For the viewer, detailed decisions, scripts, convergence evidence, and old-HC4 backup, see [outputs/PCD_output/manual_preica_review_404/README.md](outputs/PCD_output/manual_preica_review_404/README.md).** The [shared raw EEG review protocol and PCD refit queue](outputs/PCD_output/README.md) document the subsequent rollout. The TCP-wide audit of channel and interval decisions is pending. The standard BP script still reads boolean review columns, not free-text notes; the note-priority rule was reconciled before execution for this case.
+**For the viewer, detailed decisions, scripts, convergence evidence, and old-HC4 backup, see [outputs/PCD_output/manual_preica_review_404/README.md](outputs/PCD_output/manual_preica_review_404/README.md).** The [shared raw EEG review protocol and PCD refit queue](outputs/PCD_output/README.md) document the subsequent rollout. The TCP-wide channel/interval review and downstream audit are now complete; see the current-status section. The standard BP script still reads boolean review columns, not free-text notes; the note-priority rule was reconciled before execution for this case.
 
 Single-block ICA fits store all figures directly in the fit’s `ICA_Figures/` directory. For example, the PCD refit review uses `PCD101/HC1/ICA_Figures/`. Shared output roots containing multiple recordings use `ICA_Figures/<participant>/<HC>/`.
 # Output locations

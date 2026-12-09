@@ -32,3 +32,7 @@ Canonical current outputs are in [../../outputs/TCP_output](../../TCP_output). S
 Excluded ICs: 0, 5, 6, 7, 9, 10, 13, 15, 16, 17, 18, 19, 20, 21, 22, 23, 26, 27, 28, 29. Retained fitted ICs: 1, 2, 3, 4, 8, 11, 12, 14, 24, 25. Explicit note priority was checked; other/uncertain category notes use the corresponding checkbox decision. See main ICA_Review/404/404_HC4_decision_resolution.json and 404_HC4_completion.json. The standard BP code restores residual PCA components too; retained IC count is not effective rank.
 
 Previous main HC4 artifacts are backed up in outputs/Previous_Main_HC4_20261030. HC1-HC3 were not rerun. Main HC1-HC4 BP files were checked for readability and finite retained data; HC4 retains exactly 158 seconds after BAD omission. The strict alternative was not promoted. Subsequent harmonized v2 processing is complete for all four blocks, including HC4. See [v2 results](../../../../auto_fc_pipeline_v2/output/TCP_output/tcp_rank_harmonized/outputs/404); updated downstream QC remains outstanding.
+
+## Waveform cache cleanup - 2026-12-08
+
+User authorized removal of generated waveform_data/chunk_*.js only. Regenerate the waveform cache before using interactive HTML traces; saved inputs, decisions, evidence and fits remain.

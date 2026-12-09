@@ -1,12 +1,14 @@
 # Tai Chi / Height Control EEG pipelines
 
-## Current project status — 2026-11-23
+## Current project status - 2026-12-08
 
-**PCD: preprocessing/manual review and FC matrix calculations are complete for 33 participants across all four HC blocks (132 blocks). Group figures, QC summaries and the results-sharing package are complete.**
+Current-protocol preprocessing/manual review and downstream FC are complete for **PCD 33 participants (132 HC blocks, 792 matrices)** and **TCP 18 participants (72 HC blocks, 432 matrices)**. All 1,224 current matrices passed the completed cohort audit. TCP409/411/413 are complete; no participant remains pending from this cohort. All 58 frozen production scripts retain their approved hashes; processing methods and numerical parameters are unchanged.
 
-**TCP: awaiting continuation of review under the current protocol.** Previously computed TCP matrices remain available, but their existence does not establish completion of the current channel/interval/ICA review protocol. Next work is TCP review, with channel decisions confirmed before interval screening and component review. No new TCP review was started by this status update.
+The combined reviewed group plots follow reference Step0b 0b.6, with equal four-HC averaging per person, double-centering, equal participant weights, and a shared data-driven color scale. Current plots and participant results remain local. User confirmed cloud upload; local delivery ZIPs and extracted delivery duplicates were deleted on 2026-12-08. The sharing ZIP is not a complete raw/intermediate-data backup.
 
-This is the current project status; dated completion statements below about earlier TCP computations describe historical runs, not completion of the forthcoming protocol-aligned review.
+Old TCP tcp_rank_harmonized and old v1 Filtered/PreICA/Backprojected remain local: archive coverage was not confirmed. Generated waveform caches were deleted only within the recorded completed-review/pilot scope. Rebuild them before reopening affected interactive traces. Earlier dated entries below describe historical states, not current outstanding work.
+
+[Completed cohort audit](auto_fc_pipeline_v2/maintenance/final_cohort_audit_20261208_completed/README.md) | [Current plots and method](auto_fc_pipeline_v2/output/TCP_output/reviewed_group_fc_display/README.md) | [Upload/deletion register](auto_fc_pipeline_v2/maintenance/offload_cleanup_20261208/README.md).
 
 
 ## Final reviewed PCD cohort and recording selection (2026-11-23)
@@ -37,9 +39,9 @@ Python/MNE research workflow. v1 handles preprocessing, ICA review and cleaned c
 
 ## Raw EEG review and next steps
 
-PCD raw reprocessing is complete for the final 33-participant cohort. The following describes the earlier refit history. The epoch-policy comparison of 17 previously fitted PCD blocks identified 15 ICA refits and two reusable fits for the inputs compared. All 15 ICA refits and their component reviews are complete. This comparison covered run01 alone for PCD101 HC4 and PCD102 HC1. The later [multi-run decisions and pooling plan](auto_fc_pipeline_v2/output/PCD_output/README.md#raw-hc-run-selection-and-pooling) were applied to both participants. See the [November 12 comparison](auto_fc_pipeline_v2/output/PCD_output/raw_review_fc_diagnostics.md#november-12-combined-runs) for the remaining stability flags. Audit the 72 TCP blocks against the same upstream policy before deciding which fits to repeat. The five-block TCP pilot remains experimental.
+PCD raw reprocessing is complete for the final 33-participant cohort. The following describes the earlier refit history. The epoch-policy comparison of 17 previously fitted PCD blocks identified 15 ICA refits and two reusable fits for the inputs compared. All 15 ICA refits and their component reviews are complete. This comparison covered run01 alone for PCD101 HC4 and PCD102 HC1. The later [multi-run decisions and pooling plan](auto_fc_pipeline_v2/output/PCD_output/README.md#raw-hc-run-selection-and-pooling) were applied to both participants. See the [November 12 comparison](auto_fc_pipeline_v2/output/PCD_output/raw_review_fc_diagnostics.md#november-12-combined-runs) for the remaining stability flags. The 72 TCP blocks have now completed review under the same upstream policy. The five-block TCP pilot remains experimental.
 
-## Current results
+## Historical results (superseded by the current audit above)
 
 TCP rank harmonization is complete for **18 participants / 72 HC blocks**, including TCP404. Both routes contain **216 matrices** each. Numerical checks passed; updated waveform/stability QC and combined group summaries remain outstanding. Completion is not formal statistical approval.
 
@@ -90,6 +92,10 @@ Single-block ICA fits store all figures directly in the fit’s `ICA_Figures/` d
 
 ## Reviewed PCD delivery (2026-11-23)
 
-The local Google Drive sharing package is `deliverables/PCD_reviewed_results_20261123_final.zip` with a SHA-256 sidecar. It includes 33 participants / 132 HC blocks / 792 individual FC NPZ matrices, complete FC exports, group figures, QC records and historical comparison materials. It excludes raw EEG and large processing intermediates, and is not a complete processing backup. Delivery policy: keep only one release per calendar date, comprising one folder, one ZIP and its SHA-256 sidecar. After a replacement is verified, remove that date's superseded files; do not accumulate original/updated/final releases. Ask the user if the authoritative version is unclear. The retained November 23 release is `PCD_reviewed_results_20261123_final`. The exporter hashes copied files and CRC-tests the ZIP. Upload is manual.
+The local Google Drive sharing package is `deliverables/PCD_reviewed_results_20261123.zip` with a SHA-256 sidecar. It includes 33 participants / 132 HC blocks / 792 individual FC NPZ matrices, complete FC exports, group figures, QC records and historical comparison materials. It excludes raw EEG and large processing intermediates, and is not a complete processing backup. Delivery policy: keep only one release per calendar date, comprising one folder, one ZIP and its SHA-256 sidecar. After a replacement is verified, remove that date's superseded files; do not accumulate original/updated/final releases. Ask the user if the authoritative version is unclear. The retained November 23 release is `PCD_reviewed_results_20261123`. The exporter hashes copied files and CRC-tests the ZIP. Upload is manual.
 
 Git ignores delivery/archive folders, generated group reports, PDF/Office exports and machine-specific maintenance JSON inventories. Source scripts, templates, tests and README files remain visible. Git status contains prior directory relocations; include both removed old paths and new source paths when committing the migration. No automatic commit or push was performed.
+
+## Delivery offload - 2026-12-08
+
+User confirmed cloud upload of the reviewed results ZIPs. Local ZIPs and extracted delivery duplicates were removed; production matrices and plots remain local. Recovery inventories and checksums: auto_fc_pipeline_v2/maintenance/offload_cleanup_20261208/. Old TCP intermediate outputs remain local because archive coverage was not established.
