@@ -21,14 +21,14 @@ def read(x):
 
 D = {}
 t = read("tests")
-assert len(t) == 56
+assert len(t) == 56 and set(t.model.str.split("_").str[-1]) == {"fixed", "spectral"}
 D["tests"] = json.loads(t.to_json(orient="records", double_precision=15))
 D["cells"] = read("cells").to_dict("records")
 o = read("outcomes")
 g = read("graphs")
 D["density"] = (
     g.groupby(["nodes", "order", "cost"], as_index=False)[
-        ["m", "isolates", "inside", "fixed", "optimized"]
+        ["m", "isolates", "inside", "fixed", "spectral"]
     ]
     .mean()
     .to_dict("records")

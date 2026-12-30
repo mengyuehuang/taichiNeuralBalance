@@ -8,6 +8,8 @@ Start with the [results report](report.md) and see the [statistical appendix](re
 
 ## Reproduce the analysis
 
+Order B follows the trial-level metric averaging used for sway energy. Order A retains the FC-first comparison. Both models average within each participant, condition and band.
+
 The [runner](run.py) uses the reviewed 51-person dataset. A clone supplies the code and aggregate report. To rerun it, restore these private inputs under the sibling v2 directory or set `FC_V2` to a restored v2 root.
 
 - `maintenance/final_cohort_audit_20261208_completed/audit.json` with the reviewed runs, matrix paths and SHA-256 hashes
@@ -38,7 +40,7 @@ Use **--analysis-only** for stages 01–03 or **--reports-only** for stages 04�
 
 The [path helper](shared_code/scripts/paths.py) keeps private results under Git-ignored **output/**. The first sorted subject is the default local example. Set FC_EXAMPLE to a reviewed ID before stage 01 to select another. This changes only the individual illustrations. No step uploads files. Review aggregate results for release before pushing.
 
-For an exact same-machine regression check against the original local analysis, run the [comparison script](shared_code/scripts/verify_run.py) from the repository root. It checks all nine CSV tables, including paths and numeric values.
+For an exact same-machine regression check against the saved spectral analysis snapshot, run the [comparison script](shared_code/scripts/verify_run.py) from the repository root. It checks all nine CSV tables, including paths and numeric values.
 
 ~~~powershell
 python auto_fc_pipeline_v3/shared_code/scripts/verify_run.py deliverables/Q_study
@@ -53,7 +55,7 @@ python auto_fc_pipeline_v3/shared_code/scripts/verify_run.py deliverables/Q_stud
    - **A · FC first.** Average the two Fisher z matrices equally, threshold the result, then calculate Q.
    - **B · Q first.** Threshold each block separately, calculate Q, then average the two Q values equally.
 4. Keep the highest signed values among unique undirected edges at 5%, 10%, 15%, 20% and 25% density. Round to the nearest integer edge count with ties to even. Convert selected edges to ones, keep all nodes including isolates, and average Q equally over the five densities.
-5. Compare seven fixed network labels with a data-driven partition. For the latter, keep the highest Q from five NetworkX Louvain starts per graph (seeds 0–4, resolution 1). The five starts approximate an optimum. The partitions can differ between graphs.
+5. Compare seven fixed network labels with a [spectral partition](shared_code/scripts/spectral.py) estimated separately for each graph. Use the leading eigenvector of the modularity matrix B = A − kkᵀ/(2m). For each subgroup subtract the diagonal of its within-block row sums before splitting by eigenvector sign. Keep a split only if it increases full-graph Q. Isolates remain singletons and contribute zero. Repeated top eigenvalues use a deterministic projection onto the leading eigenspace. The split gains must sum to the final Q.
 
 For a graph with *m* edges, Newman’s modularity is the sum over modules of **L/m − (K/2m)²**. L counts edges internal to the module and K sums the degrees of its nodes. With the fixed 14-ROI partition, the only possible internal edges are the seven bilateral pairs. The 100-parcel partition also permits connections between different parcels of the same network within a hemisphere.
 
@@ -72,7 +74,6 @@ For the sensitivity analysis, form four summaries per person from the condition-
 
 Sign flips assume symmetry under the zero null in each group. Label permutations assume exchangeability, which cohort composition may undermine. Apply Holm adjustment separately to each family of 56 tests (seven effects across eight models). The resampling checks and model F tests use different null assumptions.
 
-## Method references
+## Study reference
 
-- [Sadaghiani et al. (2015), Figure 4 and Graph construction](https://doi.org/10.1073/pnas.1420687112). The paper used 238 fMRI regions and concatenated time segments. These EEG analyses use precomputed block matrices. Louvain is a sensitivity analysis distinct from their spectral procedure.
-- [Newman & Girvan (2004), Finding and evaluating community structure in networks](https://doi.org/10.1103/PhysRevE.69.026113).
+- [Sadaghiani et al. (2015), Figure 4 and Graph construction](https://doi.org/10.1073/pnas.1420687112). The paper used 238 fMRI regions and concatenated time segments. These EEG analyses use precomputed block matrices. We use the study’s five costs and distinguish atlas partitions from graph-specific spectral partitions. The EEG atlas, trials and mixed models are study-specific. The article does not specify the original numerical tie handling.

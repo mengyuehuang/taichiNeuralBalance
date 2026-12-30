@@ -23,11 +23,11 @@ d = json.loads(
     .split("const D=")[1]
     .split(",local=")[0]
 )
-keys = [f"{n}_{a}_{p}" for n in [14, 100] for p in ["fixed", "optimized"] for a in "AB"]
+keys = [f"{n}_{a}_{p}" for n in [14, 100] for p in ["fixed", "spectral"] for a in "AB"]
 
 
 def label(k):
-    return k.replace("_", " ").replace("optimized", "Louvain")
+    return k.replace("_", " ").replace("spectral", "Spectral")
 
 
 def table(cols, rows):
@@ -48,7 +48,12 @@ def pv(x):
 
 
 b = t[t.term == "band"].set_index("model").loc[keys]
-assert len(t) == 56 and sum(t.holm56 < 0.05) == sum(t.resample_holm56 < 0.05) == 4
+assert len(t) == 56 and set(t.model) == set(keys)
+# Guard the cohort-specific written findings against stale input or changed results.
+for column in ("holm56", "resample_holm56"):
+    hits = t[t[column] < 0.05]
+    assert set(zip(hits.model, hits.term)) == {(k, "band") for k in keys if k.startswith("100_")}
+assert (t.loc[t.term == "band", "contrast"] > 0).all()
 bands = table(
     ["Model", "β − α", "Model p", "Holm p", "Resampling Holm p"],
     [

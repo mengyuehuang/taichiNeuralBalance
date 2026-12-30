@@ -8,18 +8,18 @@
 
 ## 1. Band contrast
 
-The contrast is beta minus alpha in Newman’s Q, with equal weight for each group and condition. **A** averages Fisher z matrices before computing Q. **B** computes Q per block and then averages Q. Both use five densities. The two resolutions also use different leakage corrections, so this comparison cannot isolate the effect of resolution.
+The contrast is beta minus alpha in Newman’s Q, with equal weight for each group and condition. **A** averages Fisher z matrices before computing Q. **B** computes Q per block and then averages Q. Both use five densities. Fixed uses seven atlas networks. Spectral uses a separate leading-eigenvector partition for each graph. The two resolutions also use different leakage corrections, so this comparison cannot isolate the effect of resolution.
 
 | Model | β − α | Model p | Holm p | Resampling Holm p |
 | --- | ---: | ---: | ---: | ---: |
 | 14 A fixed | +0.0159 | 0.0335 | 1.0000 | 1.0000 |
 | 14 B fixed | +0.0129 | 0.0340 | 1.0000 | 1.0000 |
-| 14 A Louvain | +0.0220 | 0.0998 | 1.0000 | 1.0000 |
-| 14 B Louvain | +0.0128 | 0.2481 | 1.0000 | 1.0000 |
+| 14 A Spectral | +0.0218 | 0.1024 | 1.0000 | 1.0000 |
+| 14 B Spectral | +0.0121 | 0.2703 | 1.0000 | 1.0000 |
 | 100 A fixed | +0.0215 | 1.3e-08 | 7.13e-07 | 0.0056 |
 | 100 B fixed | +0.0163 | 1.34e-09 | 7.48e-08 | 0.0056 |
-| 100 A Louvain | +0.0527 | 1.15e-07 | 6.19e-06 | 0.0056 |
-| 100 B Louvain | +0.0356 | 2.36e-06 | 0.0001 | 0.0106 |
+| 100 A Spectral | +0.0494 | 3.75e-07 | 2.03e-05 | 0.0056 |
+| 100 B Spectral | +0.0351 | 2.15e-06 | 0.0001 | 0.0106 |
 
 For fixed 14-ROI modules, the nominal band tests gave p = .0335 and .0340. The corresponding participant-level sign-flip checks gave .0358 and .0587. None survived correction. All four 100-parcel band effects survived both families of tests. The eight models reuse the same participants.
 
@@ -46,11 +46,11 @@ At 5% density, a 14-node graph retains just five edges and leaves about eight no
 | Nodes and partition | A vs B r | Mean absolute difference | Q < 0 in A | Q < 0 in B |
 | --- | ---: | ---: | ---: | ---: |
 | 14 fixed | 0.777 | 0.0268 | 96.1% | 99.5% |
-| 14 Louvain | 0.829 | 0.0488 | 0.0% | 0.0% |
+| 14 Spectral | 0.820 | 0.0493 | 0.0% | 0.0% |
 | 100 fixed | 0.954 | 0.0091 | 40.7% | 42.2% |
-| 100 Louvain | 0.936 | 0.0233 | 0.0% | 0.0% |
+| 100 Spectral | 0.929 | 0.0229 | 0.0% | 0.0% |
 
-Agreement uses 204 paired participant × condition × band outcomes per row. High correlation can coexist with differences in magnitude. Louvain searches for high Q, so its larger values do not demonstrate a better biological partition.
+Agreement uses 204 paired participant × condition × band outcomes per row. High correlation can coexist with differences in magnitude. Spectral partitioning uses the observed graph to increase Q. A larger score alone does not establish biological validity.
 
 ## 4. Differences by group and condition
 

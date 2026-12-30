@@ -36,11 +36,11 @@ d["model"] = d.nodes.astype(str) + "_" + d.order + "_" + d.partition
 g = pd.read_csv("graphs.csv")
 tests = pd.read_csv("tests.csv")
 di = pd.read_csv("diagnostics.csv")
-keys = [f"{k}_{o}_{p}" for k in (14, 100) for p in ["fixed", "optimized"] for o in "AB"]
+keys = [f"{k}_{o}_{p}" for k in (14, 100) for p in ["fixed", "spectral"] for o in "AB"]
 
 
 def label(k):
-    return k.replace("_", "  ").replace("optimized", "Louvain")
+    return k.replace("_", "  ").replace("spectral", "Spectral")
 
 
 pdf = PdfPages("EEG_modularity.pdf")
@@ -239,7 +239,7 @@ rows = []
 for (k, p), x in v.groupby(["nodes", "partition"]):
     rows.append(
         [
-            str(k) + " " + p.replace("optimized", "Louvain"),
+            str(k) + " " + p.replace("spectral", "Spectral"),
             f"{x.A.mean():.4f}",
             f"{x.B.mean():.4f}",
             f"{(x.A - x.B).abs().mean():.4f}",
@@ -371,7 +371,7 @@ for i, line in enumerate(
         "14-ROI fits show tail deviations. In 14 B fixed, the subject intercept SD is near zero (≈0.000002 vs residual SD 0.0419).",
         "Inputs: reviewed FC, symmetric correction for 14 and pairwise for 100. No double-centering. NP uses HC1/4, P uses HC2/3.",
         "Binary graphs retain the highest signed Fisher z values at 5, 10, 15, 20 and 25% (nearest edge count, ties to even).",
-        "All retained edges were positive. Q uses seven fixed networks or best of five Louvain starts per graph (γ = 1).",
+        "All retained edges were positive. Q uses seven fixed networks or recursive spectral partitioning (γ = 1).",
         "Models: REML, R nlme, sum contrasts. Each person contributes four outcomes per model. No trial is treated as a new person.",
         "9,999 draws: sign flips of subject contrasts for C, B and C × B assume sign symmetry under zero in each group.",
         "Group terms permute group labels on subject means or contrasts, assuming exchangeability. Fixed order and cohort imbalance",

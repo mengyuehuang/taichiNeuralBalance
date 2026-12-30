@@ -6,7 +6,7 @@
 
 v3 uses the reviewed v2 FC matrices from 51 participants across four height-control blocks and two frequency bands. It compares two ways to summarize repeated blocks within each participant, condition and band. Order A computes Newman’s Q after averaging Fisher-transformed FC. Order B computes Q for each block and averages the two scores.
 
-- [Graph construction](auto_fc_pipeline_v3/shared_code/scripts/01_modularity.py) compares seven fixed networks with Louvain communities across five densities (5–25%) for 14 ROIs and 100 parcels.
+- [Graph construction](auto_fc_pipeline_v3/shared_code/scripts/01_modularity.py) compares seven fixed networks with spectral partitions across five densities (5–25%) for 14 ROIs and 100 parcels.
 - [Mixed models](auto_fc_pipeline_v3/shared_code/scripts/02_model.R) test condition, band, group and their interactions with a participant random intercept. [Resampling](auto_fc_pipeline_v3/shared_code/scripts/03_resampling.py) checks the findings with sign flips and label permutations. Each family of 56 tests receives a separate Holm correction.
 - The [bilingual dashboard](auto_fc_pipeline_v3/shared_code/scripts/04_dashboard.py), PDF and Markdown report show spring layouts and model results. The [TCP reproducibility comparison](auto_fc_pipeline_v3/shared_code/scripts/tcp_reproducibility.py) runs separately from the modularity models.
 

@@ -8,7 +8,7 @@
 
 ## 1. Band contrast
 
-The contrast is beta minus alpha in Newman’s Q, with equal weight for each group and condition. **A** averages Fisher z matrices before computing Q. **B** computes Q per block and then averages Q. Both use five densities. The two resolutions also use different leakage corrections, so this comparison cannot isolate the effect of resolution.
+The contrast is beta minus alpha in Newman’s Q, with equal weight for each group and condition. **A** averages Fisher z matrices before computing Q. **B** computes Q per block and then averages Q. Both use five densities. Fixed uses seven atlas networks. Spectral uses a separate leading-eigenvector partition for each graph. The two resolutions also use different leakage corrections, so this comparison cannot isolate the effect of resolution.
 
 {{bands}}
 
@@ -30,7 +30,7 @@ At 5% density, a 14-node graph retains just five edges and leaves about eight no
 
 {{agreement}}
 
-Agreement uses 204 paired participant × condition × band outcomes per row. High correlation can coexist with differences in magnitude. Louvain searches for high Q, so its larger values do not demonstrate a better biological partition.
+Agreement uses 204 paired participant × condition × band outcomes per row. High correlation can coexist with differences in magnitude. Spectral partitioning uses the observed graph to increase Q. A larger score alone does not establish biological validity.
 
 ## 4. Differences by group and condition
 

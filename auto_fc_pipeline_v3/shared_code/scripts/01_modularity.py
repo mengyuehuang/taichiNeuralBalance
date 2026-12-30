@@ -4,12 +4,16 @@ import csv
 import hashlib
 import json
 import os
+
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import networkx as nx
 import numpy as np
 import pandas as pd
+from spectral import spectral_partition
 from paths import V2, enter_output, matrix_path
 
 enter_output()
@@ -85,10 +89,7 @@ def process(arg):
                         def q(parts, graph=G):
                             return nx.community.modularity(graph, parts, weight=None)
 
-                        qs = [
-                            q(nx.community.louvain_communities(G, weight=None, seed=s))
-                            for s in range(5)
-                        ]
+                        spectral = q(spectral_partition(G))
                         fixed = q(modules)
                         l = sum(labs[i] == labs[j] for i, j in G.edges)
                         assert (
@@ -118,8 +119,7 @@ def process(arg):
                                 nx.number_of_isolates(G),
                                 l,
                                 fixed,
-                                max(qs),
-                                max(qs) - min(qs),
+                                spectral,
                                 w[ix[-1]],
                                 w[ix[-1]] == w[idx[m]],
                             ]
@@ -176,8 +176,7 @@ if __name__ == "__main__":
             "isolates",
             "inside",
             "fixed",
-            "optimized",
-            "seedRange",
+            "spectral",
             "cutoff",
             "tie",
         ],
@@ -187,10 +186,10 @@ if __name__ == "__main__":
     pd.DataFrame(used, columns=["id", "nodes", "band", "HC", "file", "sha256"]).to_csv(
         "inputs.csv", index=False
     )
-    print(df.groupby("nodes").agg({"cutoff": "min", "tie": "sum", "seedRange": "mean"}))
+    print(df.groupby("nodes").agg({"cutoff": "min", "tie": "sum"}))
     d = df.melt(
         id_vars=["id", "group", "nodes", "band", "cond", "order", "trial", "cost"],
-        value_vars=["fixed", "optimized"],
+        value_vars=["fixed", "spectral"],
         var_name="partition",
         value_name="Q",
     )
