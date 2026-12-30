@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Example · Spring embedding & Newman’s Q</title>
+<style>
+body{max-width:1160px;margin:24px auto;padding:0 3%;background:#0b1a27;color:#eef7fe;font:16px/1.55 system-ui,sans-serif}header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px}header{justify-content:space-between}small,p{color:#aac8d8}h1{margin:6px 0;font-size:28px}button,select{font:inherit;background:#1b394c;color:white;padding:7px 12px;border:1px solid #537185;border-radius:9px;cursor:pointer}button:hover{color:#6af6d7}main{display:grid;grid-template-columns:1.4fr 1fr;gap:15px;margin-top:16px}section,details{background:#10283a;padding:18px;border-radius:14px}svg{width:100%;touch-action:none}g{cursor:grab}text{fill:white;font:600 14px system-ui;paint-order:stroke;stroke:#10283a;stroke-width:4px;pointer-events:none}table{width:100%;text-align:right;border-collapse:collapse}th,td{padding:5px;border-bottom:1px solid #25465c;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}b{color:#76eed6}h2{margin:6px 0}details{margin-top:12px}summary{cursor:pointer}#hint{min-height:48px;color:#f9bf74} @media(max-width:850px){main{display:block}section{margin-bottom:12px}}
+#net{user-select:none;display:block}#net g:active{cursor:grabbing}.controls{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0;color:#b4cddd;font-size:14px}.controls label{flex:1;min-width:120px}.controls input{display:block;width:100%;accent-color:#76eed6;cursor:ew-resize}#hint{font-size:15px;min-height:46px}#net line{stroke-linecap:round}#net g:hover circle:last-of-type{stroke:white;stroke-width:2}
+</style>
+<header><small>Example　 /　 EEG　 /　 14 ROI　 ·　 INDIVIDUAL EXAMPLE</small><button id="lang" onclick="en=!en;show()">English</button></header><h1 id="title"></h1>
+<nav><select id="band" onchange="show()"><option>alpha</option><option>beta</option></select><select id="cond" onchange="show()"><option value="NP">NP · HC1 + HC4</option><option value="P">P · HC2 + HC3</option></select><label>Cost <select id="cost" onchange="show()"><option>5</option><option>10</option><option selected>15</option><option>20</option><option>25</option></select> %</label><button id="move" onclick="circle=!circle;show()"></button><button id="reset" onclick="resetLayout()">↻</button></nav>
+<main><section><b id="intro"></b><svg id="net" viewBox="0 0 610 475"></svg><div class="controls"><label><span id="spacingLabel"></span><input id="spacing" type="range" min="70" max="110" value="100" oninput="settleTargets()"></label><label><span id="springLabel"></span><input id="stiff" type="range" min="40" max="200" value="100" oninput="wake()"></label><label><span id="dampLabel"></span><input id="damping" type="range" min="2" max="16" value="12" oninput="wake()"></label></div><div id="hint"></div><small id="legend"></small></section><section id="math"></section></main>
+<details><summary id="caption"></summary><div id="edges"></div></details><p id="foot"></p>
+<script>
+const [names,graphs]=/*DATA*/,colors=['#67efcc','#ffab83','#94b6ff','#d4a2ff','#ffd576','#eb93b1','#96d7eb'],id=s=>document.getElementById(s),f=x=>x.toFixed(4),T=(a,b)=>en?b:a;
+let en=false,circle=false,pos,cur,drag=-1;
+function show(){
+let pos;
+cur=graphs[id('band').value+id('cond').value+id('cost').value];let {edges,l,k,q,exp}=cur,m=edges.length,h=l.reduce((a,b)=>a+b,0),active=new Set(edges.flatMap(e=>e.slice(1))),isol=names.map((_,i)=>i).filter(i=>!active.has(i));
+let raw=cur.pos.map(([x,y],i)=>circle?[Math.cos(i*Math.PI/7),Math.sin(i*Math.PI/7)]:[x,y]);
+pos=raw.map((a,i)=>a.map((v,j)=>{let z=raw.filter((_,t)=>active.has(t)||circle).map(p=>p[j]);return (v-Math.min(...z))/(Math.max(...z)-Math.min(...z)||1)*(j?(isol.length&&!circle?310:390):465)+(j?40:75)}));
+if(!circle){
+isol.forEach((i,j)=>pos[i]=[65+j%5*118,397+Math.floor(j/5)*49]);
+for(let r=0;r<120;r++)for(let i of active)for(let j of active)if(i<j){let a=pos[i],b=pos[j],x=a[0]-b[0],y=a[1]-b[1];if(Math.abs(x)<102&&Math.abs(y)<48){let t=Math.abs(y)/48>Math.abs(x)/102?1:0,step=((t?48:102)-Math.abs(t?y:x))*.52*Math.sign((t?y:x)||1);a[t]+=step;b[t]-=step}}}
+if(!circle)for(let j of [0,1]){let z=[...active].map(i=>pos[i][j]),lo=Math.min(...z),hi=Math.max(...z);for(let i of active)pos[i][j]=(pos[i][j]-lo)/(hi-lo||1)*(j?(isol.length?314:400):480)+(j?32:65)};id('lang').textContent=T('English','中文');id('title').textContent=T('拖动脑区，看看 Q 变不变','Move a node. Does Q change?');id('move').textContent=circle?T('切回弹簧图','Spring layout'):T('换成圆环','Circle layout');
+id('intro').textContent=T('保留 ','Keep ')+m+' / 91　·　'+T('内部边 ','within ')+h+'　·　'+T('跨模块边 ','between ')+(m-h)+'　·　'+T('孤立点 ','isolates ')+isol.length;
+id('hint').textContent=T('拉开一个有连线的节点，松手看它和邻居一起回弹。调低阻尼，让振荡持续更久。','Pull a connected node and release it. Lower damping for longer oscillations.');
+id('spacingLabel').textContent=T('间距 · 紧 → 松','Spacing · tight → loose');
+id('springLabel').textContent=T('弹力 · 弱 → 强','Springs · soft → firm');
+id('dampLabel').textContent=T('阻尼 · 小 → 大','Damping · low → high');
+id('reset').title=T('重置布局和参数','Reset layout and controls');
+id('legend').textContent=T('同色为预设模块，金色为模块内部边。弹簧图将孤立点另排在底部，微调间距便于阅读。','Colors mark preset modules. Gold edges stay within a module. Isolates are parked below the spring layout and spacing adjusted for legibility.');
+id('math').innerHTML='<small>NEWMAN’S Q　 /　 γ = 1</small><h2>'+f(h/m)+' − '+f(exp)+' = <b>'+f(q)+'</b></h2><p>'+T('实际内部边占比 − 按节点度数预期的占比','Observed within fraction − degree-based expectation')+'</p><table><tr><th>'+T('模块','Module')+'</th><th>L</th><th>K</th><th>L/m</th><th>(K/2m)²</th></tr>'+l.map((v,i)=>'<tr><td style="color:'+colors[i]+'">'+names[i].slice(3)+'</td><td>'+v+'</td><td>'+k[i]+'</td><td>'+f(v/m)+'</td><td>'+f((k[i]/(2*m))**2)+'</td></tr>').join('')+'</table><p>'+T('L 数模块内部边。K 数落在该模块的边端，内部边贡献两端。','L counts internal edges. K counts edge ends in this module. Each internal edge adds two.')+'</p><small>Σ L = '+h+'　 ·　 Σ K = '+2*m+'</small>';
+id('caption').textContent=T('展开查看保留的边与平均 Fisher z','Show retained edges and mean Fisher z');id('edges').innerHTML=edges.map(([z,i,j],a)=>(a+1)+'. '+names[i]+' ↔ '+names[j]+'　'+f(z)).join('<br>');
+id('foot').textContent=T('教学示例 · 两个 HC 各占一半，按平均 Fisher z 从高到低取边，二值化。左右同名 ROI 构成七个固定模块。单人结果不能用于组间推断。','Teaching example · Two blocks weighted equally. Binary graph of highest mean Fisher z edges. Seven fixed bilateral pairs. One person cannot establish group effects.');
+mount(pos,active)}
+const net=id('net'),vel=names.map(()=>[0,0]);
+let base,target,connected,lines,nodes,frame=0,lastTime=0,pointer=null;
+function resetLayout(){
+ circle=false;id('spacing').value=id('stiff').value=100;id('damping').value=12;show()
+}
+function mount(layout,active){
+ base=layout;connected=active;
+ net.innerHTML=cur.edges.map(([,i,j])=>'<line stroke="'+(i%7===j%7?'#ffcb71':'#638ba4')+'" stroke-width="'+(i%7===j%7?4:2)+'"/>').join('')+
+ names.map((name,i)=>'<g data-id="'+i+'"><circle r="18" fill="transparent"/><circle r="10" fill="'+colors[i%7]+'"/><text y="26" text-anchor="middle">'+name+'</text></g>').join('');
+ lines=net.querySelectorAll('line');nodes=net.querySelectorAll('g');
+ settleTargets();paint()
+}
+function settleTargets(){
+ // The saved spring layout fixes the equilibrium. Density changes affect drawing scale only.
+ const scale=+id('spacing').value/100*(circle?1:1-(+id('cost').value-5)*.005);
+ target=base.map(([x,y],i)=>!circle&&!connected.has(i)?[x,y]:[Math.min(552,Math.max(58,305+(x-305)*scale)),Math.min(447,Math.max(14,195+(y-195)*scale))]);
+ if(!pos)pos=target.map(a=>a.slice());
+ wake()
+}
+function paint(){
+ cur.edges.forEach(([,i,j],k)=>{
+  const line=lines[k];
+  line.setAttribute('x1',pos[i][0]);line.setAttribute('y1',pos[i][1]);
+  line.setAttribute('x2',pos[j][0]);line.setAttribute('y2',pos[j][1]);
+  line.setAttribute('opacity',drag<0||i===drag||j===drag?1:.36)
+ });
+ nodes.forEach((g,i)=>g.setAttribute('transform','translate('+pos[i].join(' ')+')'))
+}
+function wake(){if(!frame){lastTime=performance.now();frame=requestAnimationFrame(tick)}}
+function tick(now){
+ frame=0;
+ const dt=Math.min(.05,Math.max(0,(now-lastTime)/1000)),steps=Math.max(1,Math.ceil(dt*120)),h=dt/steps;
+ lastTime=now;
+ const stiffness=+id('stiff').value/100,damp=+id('damping').value;
+ let moving=false;
+ for(let step=0;step<steps;step++){
+  // Springs to resting positions plus coupled springs along the graph edges.
+  const delta=pos.map(([x,y],i)=>[x-target[i][0],y-target[i][1]]);
+  const force=delta.map(a=>a.map(d=>-56*stiffness*d));
+  for(const [,i,j] of cur.edges){
+   for(let axis=0;axis<2;axis++){
+    const pull=24*stiffness*(delta[j][axis]-delta[i][axis]);
+    force[i][axis]+=pull;force[j][axis]-=pull
+   }
+  }
+  for(let i=0;i<pos.length;i++)if(i!==drag){
+   for(let axis=0;axis<2;axis++){
+    vel[i][axis]=(vel[i][axis]+h*force[i][axis])*Math.exp(-damp*h);
+    const next=pos[i][axis]+h*vel[i][axis];
+    const bounded=axis?Math.min(447,Math.max(14,next)):Math.min(552,Math.max(58,next));
+    if(next!==bounded)vel[i][axis]*=-.28;
+    pos[i][axis]=bounded;
+    if(Math.abs(delta[i][axis])>.08||Math.abs(vel[i][axis])>.3)moving=true
+   }
+  }
+ }
+ if(moving||drag>=0)frame=requestAnimationFrame(tick);
+ else{pos=target.map(a=>a.slice());vel.forEach(a=>a.fill(0))}
+ paint()
+}
+net.onpointerdown=e=>{
+ const g=e.target.closest('g');if(!g||pointer!==null||e.button!==0)return;
+ pointer=e.pointerId;drag=+g.dataset.id;vel[drag].fill(0);net.setPointerCapture(pointer);
+ let others=cur.edges.filter(([,i,j])=>i===drag||j===drag).map(([,i,j])=>names[i===drag?j:i]);
+ id('hint').textContent=names[drag]+' · degree = '+others.length+'　'+others.join(', ');wake()
+};
+net.onpointermove=e=>{
+ if(e.pointerId!==pointer)return;
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(net.getScreenCTM().inverse());
+ pos[drag]=[Math.min(552,Math.max(58,p.x)),Math.min(447,Math.max(14,p.y))];paint()
+};
+net.onlostpointercapture=net.onpointerup=net.onpointercancel=e=>{
+ if(e.pointerId!==pointer)return;pointer=null;drag=-1;wake()
+};
+show()
+</script></html>

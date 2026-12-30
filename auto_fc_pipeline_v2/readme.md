@@ -1,5 +1,10 @@
 # Tai Chi EEG Functional Connectivity Pipeline v2
 
+## Additional ID-based group plots - 2026-12-09
+
+[Three-group figures and membership](output/demographic_group_fc_display/README.md): Healthy Young Adults (100s), n=21; Healthy Older Adults (200s), n=18; Tai Chi Practitioners (400s), n=12. The same 51 reviewed participants and unchanged individual FC are regrouped using the existing reference display method. Study-qualified IDs remain distinct. Earlier PCD/TCP views are retained. These additional figures are not included in the previously uploaded 20261208 ZIP.
+
+
 ## Current project status - 2026-12-08
 
 Current-protocol preprocessing/manual review and downstream FC are complete for **PCD 33 participants (132 HC blocks, 792 matrices)** and **TCP 18 participants (72 HC blocks, 432 matrices)**. All 1,224 current matrices passed the completed cohort audit. TCP409/411/413 are complete; no participant remains pending from this cohort. All 58 frozen production scripts retain their approved hashes; processing methods and numerical parameters are unchanged.

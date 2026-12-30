@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TCP · 14 ROI / 100 parcels</title>
+<style>
+body{margin:24px auto;width:min(1160px,94%);font:16px/1.55 system-ui,sans-serif;color:#193b46;background:#f3f6f5}h1{font-size:clamp(23px,3vw,34px);margin:6px 0}small{color:#466977}strong{color:#016456}button,select{font:inherit;color:inherit;background:white;border:1px solid #bed0cf;border-radius:8px;padding:6px 12px;cursor:pointer}input{accent-color:#006b63;width:min(32vw,360px);vertical-align:middle}.plots{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin:14px 0}.plots>div,section{background:white;border:1px solid #d7e3e2;padding:15px;border-radius:12px}svg{width:100%;display:block}circle,rect[data-i]{cursor:pointer}text{font:11px system-ui;fill:#476570}table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #d6dfdf}td:first-child,th:first-child{text-align:left}.select{background:#def3ef}#edge{font-weight:bold;margin:9px 0}section{margin-top:20px;overflow:auto}p{margin:9px 0}button{float:right} @media(max-width:720px){.plots{grid-template-columns:1fr}table{font-size:13px}}
+</style>
+<button onclick="en=!en;render()" id="lang">English</button><small>TCP　/　18 participants　·　9 + 9　·　500 splits</small>
+<h1 id="title"></h1><p id="intro"></p>
+<select id="band" onchange="render()"><option value="alpha">α 8–12 Hz</option><option value="beta">β 13–30 Hz</option></select>
+<select id="version" onchange="render()"><option value="new">Reviewed</option><option value="old">Historical</option></select>
+<input id="split" type="range" min="1" max="500" value="1" oninput="render()"><strong id="num"></strong>
+<div class="plots" id="plots"></div><div id="edge"></div><small id="legend"></small>
+<section><strong id="headline"></strong>　<select id="method" onchange="render()"><option value="centered">Centered z</option><option value="uncentered">Fisher z</option></select><table id="stats"></table><p id="caption"></p></section><p id="note"></p>
+<script>
+const d=/*DATA*/,el=id=>document.getElementById(id),f=x=>x.toFixed(4),val=id=>el(id).value,edges=[];
+for(let i=0;i<14;i++)for(let j=i+1;j<14;j++)edges.push([i,j]);
+let en=false,chosen=0;const t=(a,b)=>en?b:a;
+function render(){
+const b=val('band'),v=val('version'),s=+val('split'),order=d.splits[s-1],data=d['14_'+b+'_centered_'+v];
+let mean=ids=>edges.map((_,k)=>ids.reduce((a,i)=>a+data[i][k],0)/9),a=mean(order.slice(0,9)),c=mean(order.slice(9)),center=u=>u.map(x=>x-u.reduce((p,q)=>p+q,0)/91),dot=(x,y)=>x.reduce((p,q,i)=>p+q*y[i],0),u=center(a),w=center(c),r=dot(u,w)/Math.sqrt(dot(u,u)*dot(w,w)),lim=Math.max(...a.map(Math.abs),...c.map(Math.abs));
+el('lang').textContent=t('English','中文');el('title').textContent=t('换一批人，连接图还像吗？','Do two halves show the same connectivity pattern?');
+el('intro').textContent=t('拖动滑杆，把同一批 TCP 参与者重新分成两半。点任一格或散点，追踪同一条连接。上图固定使用双中心化后的 14 ROI。','Move the slider to repartition TCP participants. Click a cell or point to follow one edge. The plots always show double-centered 14-ROI data.');
+el('num').textContent='#'+s+' / 500';
+function panel(name,html){return '<div><b>'+name+'</b><svg viewBox="0 0 310 310">'+html+'</svg></div>'}
+function grid(name,arr){return panel(name,arr.map((x,k)=>{let [i,j]=edges[k];return [[i,j],[j,i]].map(([i,j])=>'<rect data-i="'+k+'" x="'+(15+j*20)+'" y="'+(15+i*20)+'" width="20" height="20" fill="'+(x>0?'#bb392c':'#245aa6')+'" fill-opacity="'+Math.abs(x)/lim+'"><title>'+d.labels[i]+' ↔ '+d.labels[j]+' '+f(x)+'</title></rect>').join('')}).join('')+'<path d="M155 15v280M15 155h280" stroke="#607583" stroke-width=".6"/><text x="75" y="12">LH</text><text x="220" y="12">RH</text><text x="15" y="308">−'+f(lim)+'</text><text x="245" y="308">+'+f(lim)+'</text>')}
+let scatter='<path d="M15 155h280M155 15v280M15 295L295 15" stroke="#b4c4ca" stroke-dasharray="4 3"/><text x="8" y="12">B ↑</text><text x="275" y="308">A →</text>'+a.map((x,k)=>'<circle data-i="'+k+'" cx="'+(155+139*x/lim)+'" cy="'+(155-139*c[k]/lim)+'" r="4" fill="#008678" fill-opacity=".78"/>').join('');
+el('plots').innerHTML=grid('A · n = 9',a)+grid('B · n = 9',c)+panel('91 '+t('条连接','edges')+'　r = '+f(r),scatter);
+function select(k){chosen=k;document.querySelectorAll('[data-i]').forEach(o=>{o.setAttribute('stroke',+o.dataset.i===k?'#101e29':'none');o.setAttribute('stroke-width',2)});el('edge').textContent=edges[k].map(i=>d.labels[i]).join(' ↔ ')+'　 A = '+f(a[k])+'　 B = '+f(c[k])}
+document.querySelectorAll('[data-i]').forEach(o=>o.onclick=()=>select(+o.dataset.i));select(chosen);
+el('legend').textContent=t('红正蓝负，两图共用本次分组的色限。散点横轴为 A，纵轴为 B，斜线表示两边数值相等。轴范围随分组调整。','Red positive, blue negative. Both maps share a scale for this split. Each dot shows A versus B. The diagonal marks equality. Limits adapt per split.');
+el('headline').textContent=t('500 次分组汇总 · 下拉菜单只切换本表','500 splits · The menu changes this table only');
+el('stats').innerHTML='<tr>'+[t('路线','Route'),t('旧版中位 r','Old median r'),t('新版中位 r','New median r'),'Δ',t('新版 P5–P95','New P5–P95'),t('新旧全组 r','Old vs new r')].map(x=>'<th>'+x+'</th>').join('')+'</tr>'+d.summary.filter(z=>z[2]===val('method')).map(z=>'<tr class="'+(z[1]===b&&z[0]===14?'select':'')+'">'+[z[0]+' · '+z[1],f(z[3]),f(z[4]),f(z[5]),f(z[8])+' – '+f(z[9]),f(z[12])].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+el('caption').textContent=t('Centered z 为原图口径。Fisher z 跳过双中心化。Δ 为新版中位数减旧版中位数。P5–P95 描述随机分组的波动，不能当作置信区间。','Centered z matches the original display. Fisher z skips double-centering. Δ is new minus old median. P5–P95 describes variability across splits, not a confidence interval.');
+el('note').textContent=t('每人四块等权平均。14 ROI 使用对称正交化，100 分区使用逐对正交化。分半相关衡量组平均空间模式的一致性，无法判断去噪是否正确。','Four blocks per person, equally weighted. Symmetric orthogonalization for 14 ROIs, pairwise for 100 parcels. Split-half correlation measures consistency of group patterns, not denoising accuracy.')}
+render()
+</script></html>
